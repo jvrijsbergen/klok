@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactieve Klok</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent2: #f43f5e;
+      --border: #334155;
+      --clock-face: #0b1220;
+      --center: #f8fafc;
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent2: #e11d48;
+      --border: #cbd5e1;
+      --clock-face: #f8fafc;
+      --center: #0f172a;
+      --shadow: 0 10px 30px rgba(15,23,42,0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, rgba(56,189,248,0.12), transparent 30%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .title {
+      font-size: clamp(2rem, 3vw, 3rem);
+      margin: 0 0 8px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .clock-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      min-height: 540px;
+      justify-content: center;
+    }
+
+    .clock {
+      position: relative;
+      width: min(72vw, 360px);
+      height: min(72vw, 360px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 35%), var(--clock-face);
+      border: 8px solid var(--border);
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.25);
+    }
+
+    .marker {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 44%;
+      transform-origin: bottom center;
+      transform: translate(-50%, -100%) rotate(0deg);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .marker::after {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.85;
+    }
+
+    .marker.major::after {
+      height: 24px;
+      width: 6px;
+      background: var(--text);
+    }
+
+    .hand {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: bottom center;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hour {
+      width: 8px;
+      height: 26%;
+      background: var(--text);
+      transform: translate(-50%, -100%) rotate(0deg);
+    }
+
+    .minute {
+      width: 5px;
+      height: 35%;
+      background: var(--accent);
+      transform: translate(-50%, -100%) rotate(0deg);
+    }
+
+    .second {
+      width: 2px;
+      height: 40%;
+      background: var(--accent2);
+      transform: translate(-50%, -100%) rotate(0deg);
+      box-shadow: 0 0 10px rgba(244,63,94,0.5);
+    }
+
+    .center-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--center);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent2) 18%, transparent);
+    }
+
+    .digital { text-align: center; }
+
+    .time {
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .date {
+      font-size: 1.05rem;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    .panel-title {
+      font-size: 1.35rem;
+      margin: 0 0 20px;
+      font-weight: 700;
+    }
+
+    .control { margin-bottom: 18px; }
+
+    .label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    select, button {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    select:focus, button:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.15);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .toggle-row {
+      display: grid;
+      gap: 12px;
+    }
+
+    .note {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .inline-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">Interactieve klok</h1>
+    <p class="subtitle">Een publiceerbare HTML-klok voor GitHub Pages — analoog, digitaal en aanpasbaar.</p>
+
+    <div class="layout">
+      <section class="card clock-card">
+        <div class="clock" id="clock">
+          <div class="hand hour" id="hourHand"></div>
+          <div class="hand minute" id="minuteHand"></div>
+          <div class="hand second" id="secondHand"></div>
+          <div class="center-dot"></div>
+        </div>
+
+        <div class="digital">
+          <div class="time" id="digitalTime">00:00:00</div>
+          <div class="date" id="digitalDate">woensdag 1 januari 2025</div>
+          <div class="inline-badge" id="timezoneLabel">Tijdzone: Europe/Amsterdam</div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2 class="panel-title">Instellingen</h2>
+
+        <div class="control">
+          <label class="label" for="timezoneSelect">Tijdzone</label>
+          <select id="timezoneSelect">
+            <option value="Europe/Amsterdam">Europe/Amsterdam</option>
+            <option value="UTC">UTC</option>
+            <option value="Europe/London">Europe/London</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="Asia/Tokyo">Asia/Tokyo</option>
+            <option value="Australia/Sydney">Australia/Sydney</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <button id="toggleSeconds">Seconden verbergen</button>
+          <button id="toggleTheme">Lichte modus inschakelen</button>
+        </div>
+
+        <div class="note">
+          Deze klok draait volledig in de browser. Je kunt hem dus direct hosten via <strong>GitHub Pages</strong> zonder extra tools of frameworks.
+        </div>
+
+        <div class="footer">
+          Tip: je kunt dit bestand later uitbreiden met eigen kleuren, logo, achtergrond of een school-/projecttitel.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const hourHand = document.getElementById("hourHand");
+    const minuteHand = document.getElementById("minuteHand");
+    const secondHand = document.getElementById("secondHand");
+    const digitalTime = document.getElementById("digitalTime");
+    const digitalDate = document.getElementById("digitalDate");
+    const timezoneSelect = document.getElementById("timezoneSelect");
+    const toggleSecondsBtn = document.getElementById("toggleSeconds");
+    const toggleThemeBtn = document.getElementById("toggleTheme");
+    const timezoneLabel = document.getElementById("timezoneLabel");
+    const clock = document.getElementById("clock");
+
+    let showSeconds = true;
+    let currentTimezone = "Europe/Amsterdam";
+
+    function buildMarkers() {
+      for (let i = 0; i < 60; i++) {
+        const marker = document.createElement("div");
+        marker.className = "marker" + (i % 5 === 0 ? " major" : "");
+        marker.style.transform = `translate(-50%, -100%) rotate(${i * 6}deg)`;
+        clock.appendChild(marker);
+      }
+    }
+
+    function getTimeParts(timeZone) {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat("nl-NL", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      const parts = formatter.formatToParts(now);
+      const get = (type) => Number(parts.find(p => p.type === type)?.value || 0);
+
+      return {
+        now,
+        hour: get("hour"),
+        minute: get("minute"),
+        second: get("second")
+      };
+    }
+
+    function updateClock() {
+      const { now, hour, minute, second } = getTimeParts(currentTimezone);
+
+      const hourAngle = (hour % 12) * 30 + minute * 0.5;
+      const minuteAngle = minute * 6 + second * 0.1;
+      const secondAngle = second * 6;
+
+      hourHand.style.transform = `translate(-50%, -100%) rotate(${hourAngle}deg)`;
+      minuteHand.style.transform = `translate(-50%, -100%) rotate(${minuteAngle}deg)`;
+      secondHand.style.transform = `translate(-50%, -100%) rotate(${secondAngle}deg)`;
+
+      const timeFormatter = new Intl.DateTimeFormat("nl-NL", {
+        timeZone: currentTimezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(showSeconds ? { second: "2-digit" } : {}),
+        hour12: false
+      });
+
+      const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
+        timeZone: currentTimezone,
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      digitalTime.textContent = timeFormatter.format(now);
+      digitalDate.textContent = dateFormatter.format(now);
+      timezoneLabel.textContent = `Tijdzone: ${currentTimezone}`;
+      secondHand.style.display = showSeconds ? "block" : "none";
+    }
+
+    timezoneSelect.addEventListener("change", (e) => {
+      currentTimezone = e.target.value;
+      updateClock();
+    });
+
+    toggleSecondsBtn.addEventListener("click", () => {
+      showSeconds = !showSeconds;
+      toggleSecondsBtn.textContent = showSeconds ? "Seconden verbergen" : "Seconden tonen";
+      updateClock();
+    });
+
+    toggleThemeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      toggleThemeBtn.textContent = isLight
+        ? "Donkere modus inschakelen"
+        : "Lichte modus inschakelen";
+    });
+
+    buildMarkers();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
