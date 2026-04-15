@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactieve Klok</title>
+  <title>Interactieve Wereldklok</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -43,31 +43,49 @@
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 32px 20px;
+      padding: 32px 20px 40px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 20px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
     }
 
     .title {
-      font-size: clamp(2rem, 3vw, 3rem);
+      font-size: clamp(2rem, 3vw, 3.2rem);
       margin: 0 0 8px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .subtitle {
-      margin: 0 0 28px;
+      margin: 0;
       color: var(--muted);
       font-size: 1rem;
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 24px;
+      align-items: start;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -85,18 +103,19 @@
       flex-direction: column;
       align-items: center;
       gap: 24px;
-      min-height: 540px;
+      min-height: 560px;
       justify-content: center;
     }
 
     .clock {
       position: relative;
-      width: min(72vw, 360px);
-      height: min(72vw, 360px);
+      width: min(72vw, 380px);
+      height: min(72vw, 380px);
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 35%), var(--clock-face);
       border: 8px solid var(--border);
       box-shadow: inset 0 0 40px rgba(0,0,0,0.25);
+      overflow: hidden;
     }
 
     .marker {
@@ -170,9 +189,9 @@
       box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent2) 18%, transparent);
     }
 
-    .digital { text-align: center; }
+    .analog-digital { text-align: center; }
 
-    .time {
+    .big-time {
       font-size: clamp(2.4rem, 6vw, 4.5rem);
       font-weight: 800;
       letter-spacing: -0.04em;
@@ -186,9 +205,19 @@
       text-transform: capitalize;
     }
 
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
     .panel-title {
       font-size: 1.35rem;
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       font-weight: 700;
     }
 
@@ -213,6 +242,10 @@
       transition: all 0.2s ease;
     }
 
+    select {
+      max-width: 100%;
+    }
+
     select:focus, button:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 4px rgba(56,189,248,0.15);
@@ -231,6 +264,45 @@
     .toggle-row {
       display: grid;
       gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .digital-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .digital-grid { grid-template-columns: 1fr; }
+    }
+
+    .digital-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .digital-card h3 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+    }
+
+    .digital-time {
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 14px 0 8px;
+    }
+
+    .digital-date {
+      color: var(--muted);
+      text-transform: capitalize;
+      font-size: 0.98rem;
+      min-height: 2.6em;
+      line-height: 1.35;
     }
 
     .note {
@@ -242,28 +314,20 @@
       font-size: 0.95rem;
       line-height: 1.5;
     }
-
-    .footer {
-      margin-top: 22px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
-    .inline-badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 8px;
-    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1 class="title">Interactieve klok</h1>
-    <p class="subtitle">Een publiceerbare HTML-klok voor GitHub Pages — analoog, digitaal en aanpasbaar.</p>
+    <div class="header">
+      <div>
+        <h1 class="title">Interactieve wereldklok</h1>
+        <p class="subtitle">Deze versie bevat alle beschikbare browser-timezones in de keuzelijsten en laat tegelijk drie digitale klokken zien. Elke digitale klok kan een eigen tijdzone tonen.</p>
+      </div>
+      <div class="top-actions">
+        <button id="toggleSeconds" type="button">Seconden verbergen</button>
+        <button id="toggleTheme" type="button">Lichte modus inschakelen</button>
+      </div>
+    </div>
 
     <div class="layout">
       <section class="card clock-card">
@@ -274,10 +338,10 @@
           <div class="center-dot"></div>
         </div>
 
-        <div class="digital">
-          <div class="time" id="digitalTime">00:00:00</div>
-          <div class="date" id="digitalDate">woensdag 1 januari 2025</div>
-          <div class="inline-badge" id="timezoneLabel">Tijdzone: Europe/Amsterdam</div>
+        <div class="analog-digital">
+          <div class="big-time" id="analogTime">00:00:00</div>
+          <div class="date" id="analogDate">woensdag 1 januari 2025</div>
+          <div class="badge" id="analogTimezoneLabel">Analoge klok: Europe/Amsterdam</div>
         </div>
       </section>
 
@@ -285,81 +349,161 @@
         <h2 class="panel-title">Instellingen</h2>
 
         <div class="control">
-          <label class="label" for="timezoneSelect">Tijdzone</label>
-          <select id="timezoneSelect">
-            <option value="Europe/Amsterdam">Europe/Amsterdam</option>
-            <option value="UTC">UTC</option>
-            <option value="Europe/London">Europe/London</option>
-            <option value="America/New_York">America/New_York</option>
-            <option value="Asia/Tokyo">Asia/Tokyo</option>
-            <option value="Australia/Sydney">Australia/Sydney</option>
-          </select>
+          <label class="label" for="analogTimezone">Tijdzone analoge klok</label>
+          <select id="analogTimezone"></select>
         </div>
 
         <div class="toggle-row">
-          <button id="toggleSeconds">Seconden verbergen</button>
-          <button id="toggleTheme">Lichte modus inschakelen</button>
+          <button id="setAmsterdam" type="button">Zet alle klokken op Europe/Amsterdam</button>
+          <button id="setWorldMix" type="button">Voorbeeld wereldmix laden</button>
         </div>
 
         <div class="note">
-          Deze klok draait volledig in de browser. Je kunt hem dus direct hosten via <strong>GitHub Pages</strong> zonder extra tools of frameworks.
-        </div>
-
-        <div class="footer">
-          Tip: je kunt dit bestand later uitbreiden met eigen kleuren, logo, achtergrond of een school-/projecttitel.
+          De keuzelijsten worden automatisch gevuld met alle timezones die jouw browser ondersteunt. In moderne browsers zijn dat er meestal honderden.
         </div>
       </aside>
     </div>
+
+    <section class="digital-grid">
+      <article class="card digital-card">
+        <h3>Digitale klok 1</h3>
+        <label class="label" for="tz1">Tijdzone</label>
+        <select id="tz1"></select>
+        <div class="digital-time" id="time1">00:00:00</div>
+        <div class="digital-date" id="date1">-</div>
+        <div class="badge" id="label1">Europe/Amsterdam</div>
+      </article>
+
+      <article class="card digital-card">
+        <h3>Digitale klok 2</h3>
+        <label class="label" for="tz2">Tijdzone</label>
+        <select id="tz2"></select>
+        <div class="digital-time" id="time2">00:00:00</div>
+        <div class="digital-date" id="date2">-</div>
+        <div class="badge" id="label2">America/New_York</div>
+      </article>
+
+      <article class="card digital-card">
+        <h3>Digitale klok 3</h3>
+        <label class="label" for="tz3">Tijdzone</label>
+        <select id="tz3"></select>
+        <div class="digital-time" id="time3">00:00:00</div>
+        <div class="digital-date" id="date3">-</div>
+        <div class="badge" id="label3">Asia/Tokyo</div>
+      </article>
+    </section>
   </div>
 
   <script>
-    const hourHand = document.getElementById("hourHand");
-    const minuteHand = document.getElementById("minuteHand");
-    const secondHand = document.getElementById("secondHand");
-    const digitalTime = document.getElementById("digitalTime");
-    const digitalDate = document.getElementById("digitalDate");
-    const timezoneSelect = document.getElementById("timezoneSelect");
-    const toggleSecondsBtn = document.getElementById("toggleSeconds");
-    const toggleThemeBtn = document.getElementById("toggleTheme");
-    const timezoneLabel = document.getElementById("timezoneLabel");
-    const clock = document.getElementById("clock");
+    const clock = document.getElementById('clock');
+    const hourHand = document.getElementById('hourHand');
+    const minuteHand = document.getElementById('minuteHand');
+    const secondHand = document.getElementById('secondHand');
+    const analogTime = document.getElementById('analogTime');
+    const analogDate = document.getElementById('analogDate');
+    const analogTimezoneLabel = document.getElementById('analogTimezoneLabel');
+    const analogTimezone = document.getElementById('analogTimezone');
+    const toggleSecondsBtn = document.getElementById('toggleSeconds');
+    const toggleThemeBtn = document.getElementById('toggleTheme');
+    const setAmsterdamBtn = document.getElementById('setAmsterdam');
+    const setWorldMixBtn = document.getElementById('setWorldMix');
 
     let showSeconds = true;
-    let currentTimezone = "Europe/Amsterdam";
+    let analogZone = 'Europe/Amsterdam';
+    let digitalZones = ['Europe/Amsterdam', 'America/New_York', 'Asia/Tokyo'];
+
+    const fallbackTimezones = [
+      'Africa/Cairo','Africa/Casablanca','Africa/Johannesburg','Africa/Lagos','Africa/Nairobi',
+      'America/Anchorage','America/Argentina/Buenos_Aires','America/Chicago','America/Denver','America/Halifax',
+      'America/Los_Angeles','America/Mexico_City','America/New_York','America/Phoenix','America/Sao_Paulo',
+      'Asia/Bangkok','Asia/Dubai','Asia/Hong_Kong','Asia/Jakarta','Asia/Kolkata','Asia/Seoul','Asia/Singapore',
+      'Asia/Shanghai','Asia/Tokyo','Australia/Adelaide','Australia/Brisbane','Australia/Perth','Australia/Sydney',
+      'Europe/Amsterdam','Europe/Athens','Europe/Berlin','Europe/Helsinki','Europe/Istanbul','Europe/Lisbon',
+      'Europe/London','Europe/Madrid','Europe/Moscow','Europe/Oslo','Europe/Paris','Europe/Rome','Europe/Zurich',
+      'Pacific/Auckland','Pacific/Honolulu','Pacific/Fiji','UTC'
+    ];
+
+    function getAllTimezones() {
+      if (typeof Intl.supportedValuesOf === 'function') {
+        try {
+          const zones = Intl.supportedValuesOf('timeZone');
+          if (Array.isArray(zones) && zones.length > 0) return zones;
+        } catch (e) {}
+      }
+      return fallbackTimezones;
+    }
+
+    const allTimezones = getAllTimezones();
 
     function buildMarkers() {
+      if (clock.querySelector('.marker')) return;
       for (let i = 0; i < 60; i++) {
-        const marker = document.createElement("div");
-        marker.className = "marker" + (i % 5 === 0 ? " major" : "");
+        const marker = document.createElement('div');
+        marker.className = 'marker' + (i % 5 === 0 ? ' major' : '');
         marker.style.transform = `translate(-50%, -100%) rotate(${i * 6}deg)`;
         clock.appendChild(marker);
       }
     }
 
+    function fillSelect(select, selectedZone) {
+      select.innerHTML = '';
+      allTimezones.forEach(zone => {
+        const option = document.createElement('option');
+        option.value = zone;
+        option.textContent = zone;
+        if (zone === selectedZone) option.selected = true;
+        select.appendChild(option);
+      });
+      if (!allTimezones.includes(selectedZone)) {
+        const option = document.createElement('option');
+        option.value = selectedZone;
+        option.textContent = selectedZone;
+        option.selected = true;
+        select.appendChild(option);
+      }
+    }
+
     function getTimeParts(timeZone) {
       const now = new Date();
-      const formatter = new Intl.DateTimeFormat("nl-NL", {
+      const formatter = new Intl.DateTimeFormat('nl-NL', {
         timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
         hour12: false
       });
-
       const parts = formatter.formatToParts(now);
-      const get = (type) => Number(parts.find(p => p.type === type)?.value || 0);
-
+      const pick = (type) => Number(parts.find(p => p.type === type)?.value || 0);
       return {
         now,
-        hour: get("hour"),
-        minute: get("minute"),
-        second: get("second")
+        hour: pick('hour'),
+        minute: pick('minute'),
+        second: pick('second')
       };
     }
 
-    function updateClock() {
-      const { now, hour, minute, second } = getTimeParts(currentTimezone);
+    function formatTime(now, zone) {
+      return new Intl.DateTimeFormat('nl-NL', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(showSeconds ? { second: '2-digit' } : {}),
+        hour12: false
+      }).format(now);
+    }
 
+    function formatDate(now, zone) {
+      return new Intl.DateTimeFormat('nl-NL', {
+        timeZone: zone,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now);
+    }
+
+    function updateAnalogClock() {
+      const { now, hour, minute, second } = getTimeParts(analogZone);
       const hourAngle = (hour % 12) * 30 + minute * 0.5;
       const minuteAngle = minute * 6 + second * 0.1;
       const secondAngle = second * 6;
@@ -367,51 +511,85 @@
       hourHand.style.transform = `translate(-50%, -100%) rotate(${hourAngle}deg)`;
       minuteHand.style.transform = `translate(-50%, -100%) rotate(${minuteAngle}deg)`;
       secondHand.style.transform = `translate(-50%, -100%) rotate(${secondAngle}deg)`;
+      secondHand.style.display = showSeconds ? 'block' : 'none';
 
-      const timeFormatter = new Intl.DateTimeFormat("nl-NL", {
-        timeZone: currentTimezone,
-        hour: "2-digit",
-        minute: "2-digit",
-        ...(showSeconds ? { second: "2-digit" } : {}),
-        hour12: false
-      });
-
-      const dateFormatter = new Intl.DateTimeFormat("nl-NL", {
-        timeZone: currentTimezone,
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-
-      digitalTime.textContent = timeFormatter.format(now);
-      digitalDate.textContent = dateFormatter.format(now);
-      timezoneLabel.textContent = `Tijdzone: ${currentTimezone}`;
-      secondHand.style.display = showSeconds ? "block" : "none";
+      analogTime.textContent = formatTime(now, analogZone);
+      analogDate.textContent = formatDate(now, analogZone);
+      analogTimezoneLabel.textContent = `Analoge klok: ${analogZone}`;
     }
 
-    timezoneSelect.addEventListener("change", (e) => {
-      currentTimezone = e.target.value;
-      updateClock();
+    function updateDigitalClock(index) {
+      const zone = digitalZones[index - 1];
+      const now = new Date();
+      document.getElementById(`time${index}`).textContent = formatTime(now, zone);
+      document.getElementById(`date${index}`).textContent = formatDate(now, zone);
+      document.getElementById(`label${index}`).textContent = zone;
+    }
+
+    function updateAll() {
+      updateAnalogClock();
+      updateDigitalClock(1);
+      updateDigitalClock(2);
+      updateDigitalClock(3);
+    }
+
+    function initSelects() {
+      fillSelect(analogTimezone, analogZone);
+      fillSelect(document.getElementById('tz1'), digitalZones[0]);
+      fillSelect(document.getElementById('tz2'), digitalZones[1]);
+      fillSelect(document.getElementById('tz3'), digitalZones[2]);
+    }
+
+    analogTimezone.addEventListener('change', (e) => {
+      analogZone = e.target.value;
+      updateAll();
     });
 
-    toggleSecondsBtn.addEventListener("click", () => {
+    document.getElementById('tz1').addEventListener('change', (e) => {
+      digitalZones[0] = e.target.value;
+      updateDigitalClock(1);
+    });
+
+    document.getElementById('tz2').addEventListener('change', (e) => {
+      digitalZones[1] = e.target.value;
+      updateDigitalClock(2);
+    });
+
+    document.getElementById('tz3').addEventListener('change', (e) => {
+      digitalZones[2] = e.target.value;
+      updateDigitalClock(3);
+    });
+
+    toggleSecondsBtn.addEventListener('click', () => {
       showSeconds = !showSeconds;
-      toggleSecondsBtn.textContent = showSeconds ? "Seconden verbergen" : "Seconden tonen";
-      updateClock();
+      toggleSecondsBtn.textContent = showSeconds ? 'Seconden verbergen' : 'Seconden tonen';
+      updateAll();
     });
 
-    toggleThemeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("light");
-      const isLight = document.body.classList.contains("light");
-      toggleThemeBtn.textContent = isLight
-        ? "Donkere modus inschakelen"
-        : "Lichte modus inschakelen";
+    toggleThemeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      toggleThemeBtn.textContent = isLight ? 'Donkere modus inschakelen' : 'Lichte modus inschakelen';
+    });
+
+    setAmsterdamBtn.addEventListener('click', () => {
+      analogZone = 'Europe/Amsterdam';
+      digitalZones = ['Europe/Amsterdam', 'Europe/London', 'Europe/Berlin'];
+      initSelects();
+      updateAll();
+    });
+
+    setWorldMixBtn.addEventListener('click', () => {
+      analogZone = 'Europe/Amsterdam';
+      digitalZones = ['America/New_York', 'Europe/Amsterdam', 'Asia/Tokyo'];
+      initSelects();
+      updateAll();
     });
 
     buildMarkers();
-    updateClock();
-    setInterval(updateClock, 1000);
+    initSelects();
+    updateAll();
+    setInterval(updateAll, 1000);
   </script>
 </body>
 </html>
